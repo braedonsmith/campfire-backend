@@ -3,6 +3,8 @@
 use sea_orm::entity::prelude::*;
 use serde::{Deserialize, Serialize};
 
+use crate::sea_orm_active_enums::RadioForm;
+
 #[sea_orm::model]
 #[derive(Clone, Debug, PartialEq, Eq, DeriveEntityModel, Serialize, Deserialize)]
 #[sea_orm(table_name = "radio_type")]
@@ -11,6 +13,7 @@ pub struct Model {
     pub id: i32,
     pub make: String,
     pub model: String,
+    pub form: RadioForm,
     #[sea_orm(has_many)]
     pub radios: HasMany<super::radio::Entity>,
 }

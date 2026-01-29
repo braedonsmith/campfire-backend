@@ -85,6 +85,7 @@ pub(crate) async fn create_new_radio_type(
         id: NotSet,
         make: Set(radio_type.make),
         model: Set(radio_type.model),
+        form: Set(radio_type.form),
     };
 
     match active_model.insert(&state.db).await {

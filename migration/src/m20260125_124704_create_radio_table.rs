@@ -1,3 +1,5 @@
+use sea_orm_migration::prelude::extension::postgres::Type;
+use sea_orm_migration::sea_orm::{EnumIter, Iterable};
 use sea_orm_migration::{prelude::*, schema::*};
 
 #[derive(DeriveMigrationName)]
@@ -7,6 +9,15 @@ pub struct Migration;
 impl MigrationTrait for Migration {
     async fn up(&self, manager: &SchemaManager) -> Result<(), DbErr> {
         manager
+            .create_type(
+                Type::create()
+                    .as_enum(RadioForm::Enum)
+                    .values(RadioForm::iter().skip(1))
+                    .to_owned(),
+            )
+            .await?;
+
+        manager
             .create_table(
                 Table::create()
                     .table("radio_type")
@@ -14,6 +25,11 @@ impl MigrationTrait for Migration {
                     .col(pk_auto("id"))
                     .col(string("make"))
                     .col(string("model"))
+                    .col(
+                        ColumnDef::new("form")
+                            .enumeration(RadioForm::Enum, RadioForm::iter().skip(1))
+                            .not_null(),
+                    )
                     .to_owned(),
             )
             .await?;
@@ -53,6 +69,22 @@ impl MigrationTrait for Migration {
 
         manager
             .drop_table(Table::drop().if_exists().table("radio_type").to_owned())
+            .await?;
+
+        manager
+            .drop_type(Type::drop().if_exists().name("radio_form").to_owned())
             .await
     }
+}
+
+#[derive(Iden, EnumIter)]
+enum RadioForm {
+    #[iden = "radio_form"]
+    Enum,
+    #[iden = "mobile"]
+    Mobile,
+    #[iden = "portable"]
+    Portable,
+    #[iden = "fixed"]
+    Fixed,
 }
