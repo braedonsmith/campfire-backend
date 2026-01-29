@@ -143,8 +143,8 @@ pub(crate) async fn create_attendee_bulk(
             home_phone: row[23].get_string().map(str::to_string),
             cell_phone: row[24].get_string().map(str::to_string),
             email: row[27].get_string().unwrap().to_string(),
-            address1: row[28].get_string().unwrap().to_string(),
-            address2: row[29].get_string().unwrap().to_string(),
+            address_1: row[28].get_string().unwrap().to_string(),
+            address_2: row[29].get_string().unwrap().to_string(),
             city: row[30].get_string().unwrap().to_string(),
             state: row[31].get_string().unwrap().to_string(),
             zip_code: row[32].get_string().unwrap().to_string(),
@@ -216,27 +216,27 @@ pub(crate) async fn create_attendee_bulk(
                 "Not Complete" => None,
                 date => Some(NaiveDate::parse_from_str(date, "%d %b %Y ").unwrap()),
             },
-            is100: match row[75].get_string().unwrap() {
+            is_100: match row[75].get_string().unwrap() {
                 "Not Complete" => None,
                 date => Some(NaiveDate::parse_from_str(date, "%d %b %Y ").unwrap()),
             },
-            is700: match row[76].get_string().unwrap() {
+            is_700: match row[76].get_string().unwrap() {
                 "Not Complete" => None,
                 date => Some(NaiveDate::parse_from_str(date, "%d %b %Y ").unwrap()),
             },
-            capt116: match row[77].get_string().unwrap() {
+            capt_116: match row[77].get_string().unwrap() {
                 "Not Complete" => None,
                 date => Some(NaiveDate::parse_from_str(date, "%d %b %Y ").unwrap()),
             },
-            capt117_part1: match row[78].get_string().unwrap() {
+            capt_117_part_1: match row[78].get_string().unwrap() {
                 "Not Complete" => None,
                 date => Some(NaiveDate::parse_from_str(date, "%d %b %Y ").unwrap()),
             },
-            capt117_part2: match row[79].get_string().unwrap() {
+            capt_117_part_2: match row[79].get_string().unwrap() {
                 "Not Complete" => None,
                 date => Some(NaiveDate::parse_from_str(date, "%d %b %Y ").unwrap()),
             },
-            capt117_part3: match row[80].get_string().unwrap() {
+            capt_117_part_3: match row[80].get_string().unwrap() {
                 "Not Complete" => None,
                 date => Some(NaiveDate::parse_from_str(date, "%d %b %Y ").unwrap()),
             },
@@ -280,8 +280,8 @@ async fn create(db: &DbConn, attendee: entity::attendee::Model) -> Result<(), Db
         home_phone: Set(attendee.home_phone),
         cell_phone: Set(attendee.cell_phone),
         email: Set(attendee.email),
-        address1: Set(attendee.address1),
-        address2: Set(attendee.address2),
+        address_1: Set(attendee.address_1),
+        address_2: Set(attendee.address_2),
         city: Set(attendee.city),
         state: Set(attendee.state),
         zip_code: Set(attendee.zip_code),
@@ -310,12 +310,12 @@ async fn create(db: &DbConn, attendee: entity::attendee::Model) -> Result<(), Db
         cppt_expiration: Set(attendee.cppt_expiration),
         monthly_safety: Set(attendee.monthly_safety),
         icut: Set(attendee.icut),
-        is100: Set(attendee.is100),
-        is700: Set(attendee.is700),
-        capt116: Set(attendee.capt116),
-        capt117_part1: Set(attendee.capt117_part1),
-        capt117_part2: Set(attendee.capt117_part2),
-        capt117_part3: Set(attendee.capt117_part3),
+        is_100: Set(attendee.is_100),
+        is_700: Set(attendee.is_700),
+        capt_116: Set(attendee.capt_116),
+        capt_117_part_1: Set(attendee.capt_117_part_1),
+        capt_117_part_2: Set(attendee.capt_117_part_2),
+        capt_117_part_3: Set(attendee.capt_117_part_3),
         first_aid: Set(attendee.first_aid),
         invoice_id: Set(attendee.invoice_id),
         prices_id: Set(attendee.prices_id),

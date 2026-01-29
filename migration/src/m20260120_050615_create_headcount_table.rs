@@ -1,7 +1,5 @@
 use sea_orm_migration::{prelude::*, schema::*};
 
-use crate::m20260108_142456_create_table::Attendee;
-
 #[derive(DeriveMigrationName)]
 pub struct Migration;
 
@@ -11,12 +9,12 @@ impl MigrationTrait for Migration {
         manager
             .create_table(
                 Table::create()
-                    .table(Headcount::Table)
+                    .table("headcount")
                     .if_not_exists()
-                    .col(pk_auto(Headcount::Id))
-                    .col(string(Headcount::Name))
-                    .col(string(Headcount::Location))
-                    .col(date_time(Headcount::CreatedAt))
+                    .col(pk_auto("id"))
+                    .col(string("name"))
+                    .col(string("location"))
+                    .col(date_time("created_at"))
                     .to_owned(),
             )
             .await?;
@@ -24,22 +22,22 @@ impl MigrationTrait for Migration {
         manager
             .create_table(
                 Table::create()
-                    .table(HeadcountEntry::Table)
+                    .table("headcount_entry")
                     .if_not_exists()
-                    .col(pk_auto(HeadcountEntry::Id))
-                    .col(integer(HeadcountEntry::HeadcountId))
-                    .col(integer(HeadcountEntry::CAPID))
+                    .col(pk_auto("id"))
+                    .col(integer("headcount_id"))
+                    .col(integer("capid"))
                     .foreign_key(
                         ForeignKey::create()
                             .name("fk-headcount-entry-headcount-id")
-                            .from(HeadcountEntry::Table, HeadcountEntry::HeadcountId)
-                            .to(Headcount::Table, Headcount::Id),
+                            .from("headcount_entry", "headcount_id")
+                            .to("headcount", "id"),
                     )
                     .foreign_key(
                         ForeignKey::create()
                             .name("fk-headcount-entry-capid")
-                            .from(HeadcountEntry::Table, HeadcountEntry::CAPID)
-                            .to(Attendee::Table, Attendee::CAPID),
+                            .from("headcount_entry", "capid")
+                            .to("attendee", "capid"),
                     )
                     .to_owned(),
             )
@@ -49,9 +47,9 @@ impl MigrationTrait for Migration {
             .create_index(
                 Index::create()
                     .name("idx-headcount-id-capid")
-                    .table(HeadcountEntry::Table)
-                    .col(HeadcountEntry::HeadcountId)
-                    .col(HeadcountEntry::CAPID)
+                    .table("headcount_entry")
+                    .col("headcount_id")
+                    .col("capid")
                     .unique()
                     .to_owned(),
             )
@@ -72,30 +70,13 @@ impl MigrationTrait for Migration {
             .drop_table(
                 Table::drop()
                     .if_exists()
-                    .table(HeadcountEntry::Table)
+                    .table("headcount_entry")
                     .to_owned(),
             )
             .await?;
 
         manager
-            .drop_table(Table::drop().if_exists().table(Headcount::Table).to_owned())
+            .drop_table(Table::drop().if_exists().table("headcount").to_owned())
             .await
     }
-}
-
-#[derive(DeriveIden)]
-enum Headcount {
-    Table,
-    Id,
-    Name,
-    Location,
-    CreatedAt,
-}
-
-#[derive(DeriveIden)]
-enum HeadcountEntry {
-    Table,
-    Id,
-    HeadcountId,
-    CAPID,
 }

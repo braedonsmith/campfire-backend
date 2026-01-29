@@ -1,7 +1,5 @@
 use sea_orm_migration::{prelude::*, schema::*};
 
-use crate::m20260108_142456_create_table::Attendee;
-
 #[derive(DeriveMigrationName)]
 pub struct Migration;
 
@@ -11,11 +9,11 @@ impl MigrationTrait for Migration {
         manager
             .create_table(
                 Table::create()
-                    .table(RadioType::Table)
+                    .table("radio_type")
                     .if_not_exists()
-                    .col(pk_auto(RadioType::Id))
-                    .col(string(RadioType::Make))
-                    .col(string(RadioType::Model))
+                    .col(pk_auto("id"))
+                    .col(string("make"))
+                    .col(string("model"))
                     .to_owned(),
             )
             .await?;
@@ -23,25 +21,25 @@ impl MigrationTrait for Migration {
         manager
             .create_table(
                 Table::create()
-                    .table(Radio::Table)
+                    .table("radio")
                     .if_not_exists()
-                    .col(pk_auto(Radio::Id))
-                    .col(integer(Radio::TypeId))
-                    .col(string(Radio::PropertyTagNumber))
-                    .col(string(Radio::OwnedByUnit))
-                    .col(integer_null(Radio::IssuedTo))
-                    .col(boolean(Radio::InService))
+                    .col(pk_auto("id"))
+                    .col(integer("type_id"))
+                    .col(string("property_tag_number"))
+                    .col(string("owned_by_unit"))
+                    .col(integer_null("issued_to"))
+                    .col(boolean("in_service"))
                     .foreign_key(
                         ForeignKey::create()
                             .name("fk-radio-radio-type")
-                            .from(Radio::Table, Radio::TypeId)
-                            .to(RadioType::Table, RadioType::Id),
+                            .from("radio", "type_id")
+                            .to("radio_type", "id"),
                     )
                     .foreign_key(
                         ForeignKey::create()
                             .name("fk-radio-issued-to-capid")
-                            .from(Radio::Table, Radio::IssuedTo)
-                            .to(Attendee::Table, Attendee::CAPID),
+                            .from("radio", "issued_to")
+                            .to("attendee", "capid"),
                     )
                     .to_owned(),
             )
@@ -50,30 +48,11 @@ impl MigrationTrait for Migration {
 
     async fn down(&self, manager: &SchemaManager) -> Result<(), DbErr> {
         manager
-            .drop_table(Table::drop().if_exists().table(Radio::Table).to_owned())
+            .drop_table(Table::drop().if_exists().table("radio").to_owned())
             .await?;
 
         manager
-            .drop_table(Table::drop().if_exists().table(RadioType::Table).to_owned())
+            .drop_table(Table::drop().if_exists().table("radio_type").to_owned())
             .await
     }
-}
-
-#[derive(DeriveIden)]
-enum RadioType {
-    Table,
-    Id,
-    Make,
-    Model,
-}
-
-#[derive(DeriveIden)]
-enum Radio {
-    Table,
-    Id,
-    TypeId,
-    PropertyTagNumber,
-    OwnedByUnit,
-    IssuedTo,
-    InService,
 }

@@ -1,7 +1,5 @@
 use sea_orm_migration::{prelude::*, schema::*};
 
-use crate::m20260108_142456_create_table::Attendee;
-
 #[derive(DeriveMigrationName)]
 pub struct Migration;
 
@@ -11,12 +9,12 @@ impl MigrationTrait for Migration {
         manager
             .create_table(
                 Table::create()
-                    .table(VehicleType::Table)
+                    .table("vehicle_type")
                     .if_not_exists()
-                    .col(pk_auto(VehicleType::Id))
-                    .col(string(VehicleType::Make))
-                    .col(string(VehicleType::Model))
-                    .col(integer(VehicleType::Capacity))
+                    .col(pk_auto("id"))
+                    .col(string("make"))
+                    .col(string("model"))
+                    .col(integer("capacity"))
                     .to_owned(),
             )
             .await?;
@@ -24,30 +22,25 @@ impl MigrationTrait for Migration {
         manager
             .create_table(
                 Table::create()
-                    .table(Vehicle::Table)
+                    .table("vehicle")
                     .if_not_exists()
-                    .col(
-                        ColumnDef::new(Vehicle::Id)
-                            .integer()
-                            .not_null()
-                            .primary_key(),
-                    )
-                    .col(integer(Vehicle::TypeId))
-                    .col(integer(Vehicle::Year))
-                    .col(string(Vehicle::OwnedByUnit))
-                    .col(integer_null(Vehicle::IssuedTo))
-                    .col(boolean(Vehicle::InService))
+                    .col(integer("id").primary_key())
+                    .col(integer("type_id"))
+                    .col(integer("year"))
+                    .col(string("owned_by_unit"))
+                    .col(integer_null("issued_to"))
+                    .col(boolean("in_service"))
                     .foreign_key(
                         ForeignKey::create()
                             .name("fk-vehicle-vehicle-type")
-                            .from(Vehicle::Table, Vehicle::TypeId)
-                            .to(VehicleType::Table, VehicleType::Id),
+                            .from("vehicle", "type_id")
+                            .to("vehicle_type", "id"),
                     )
                     .foreign_key(
                         ForeignKey::create()
                             .name("fk-vehicle-issued-to-capid")
-                            .from(Vehicle::Table, Vehicle::IssuedTo)
-                            .to(Attendee::Table, Attendee::CAPID),
+                            .from("vehicle", "issued_to")
+                            .to("attendee", "capid"),
                     )
                     .to_owned(),
             )
@@ -56,125 +49,125 @@ impl MigrationTrait for Migration {
         manager
             .create_table(
                 Table::create()
-                    .table(VehicleInspection::Table)
+                    .table("vehicle_inspection")
                     .if_not_exists()
-                    .col(pk_auto(VehicleInspection::Id))
-                    .col(date_time(VehicleInspection::StartedAt))
-                    .col(integer(VehicleInspection::VehicleId))
-                    .col(boolean_null(VehicleInspection::Windows))
-                    .col(string_null(VehicleInspection::WindowsRemarks))
-                    .col(boolean_null(VehicleInspection::Headlights))
-                    .col(string_null(VehicleInspection::HeadlightsRemarks))
-                    .col(boolean_null(VehicleInspection::TailLights))
-                    .col(string_null(VehicleInspection::TailLightsRemarks))
-                    .col(boolean_null(VehicleInspection::BrakeLights))
-                    .col(string_null(VehicleInspection::BrakeLightsRemarks))
-                    .col(boolean_null(VehicleInspection::TurnSignals))
-                    .col(string_null(VehicleInspection::TurnSignalsRemarks))
-                    .col(boolean_null(VehicleInspection::EmergencyLights))
-                    .col(string_null(VehicleInspection::EmergencyLightsRemarks))
-                    .col(boolean_null(VehicleInspection::LicensePlateLight))
-                    .col(string_null(VehicleInspection::LicensePlateLightRemarks))
-                    .col(boolean_null(VehicleInspection::BackupLight))
-                    .col(string_null(VehicleInspection::BackupLightRemarks))
-                    .col(boolean_null(VehicleInspection::BackupAlarm))
-                    .col(string_null(VehicleInspection::BackupAlarmRemarks))
-                    .col(boolean_null(VehicleInspection::WiperBlades))
-                    .col(string_null(VehicleInspection::WiperBladesRemarks))
-                    .col(boolean_null(VehicleInspection::Horn))
-                    .col(string_null(VehicleInspection::HornRemarks))
-                    .col(boolean_null(VehicleInspection::Seats))
-                    .col(string_null(VehicleInspection::SeatsRemarks))
-                    .col(boolean_null(VehicleInspection::Restraints))
-                    .col(string_null(VehicleInspection::RestraintsRemarks))
-                    .col(boolean_null(VehicleInspection::Mirrors))
-                    .col(string_null(VehicleInspection::MirrorsRemarks))
-                    .col(boolean_null(VehicleInspection::BeaconLight))
-                    .col(string_null(VehicleInspection::BeaconLightRemarks))
-                    .col(boolean_null(VehicleInspection::Wiring))
-                    .col(string_null(VehicleInspection::WiringRemarks))
-                    .col(boolean_null(VehicleInspection::Brakes))
-                    .col(string_null(VehicleInspection::BrakesRemarks))
-                    .col(boolean_null(VehicleInspection::Battery))
-                    .col(string_null(VehicleInspection::BatteryRemarks))
-                    .col(boolean_null(VehicleInspection::BrakeFluid))
-                    .col(string_null(VehicleInspection::BrakeFluidRemarks))
-                    .col(boolean_null(VehicleInspection::ExhaustSystem))
-                    .col(string_null(VehicleInspection::ExhaustSystemRemarks))
-                    .col(boolean_null(VehicleInspection::OilLevel))
-                    .col(string_null(VehicleInspection::OilLevelRemarks))
-                    .col(integer_null(VehicleInspection::OilLastChange))
-                    .col(boolean_null(VehicleInspection::Coolant))
-                    .col(string_null(VehicleInspection::CoolantRemarks))
-                    .col(boolean_null(VehicleInspection::BeltsHoses))
-                    .col(string_null(VehicleInspection::BeltsHosesRemarks))
-                    .col(boolean_null(VehicleInspection::Transmission))
-                    .col(string_null(VehicleInspection::TransmissionRemarks))
-                    .col(boolean_null(VehicleInspection::BatteryCables))
-                    .col(string_null(VehicleInspection::BatteryCablesRemarks))
-                    .col(boolean_null(VehicleInspection::AirFilter))
-                    .col(string_null(VehicleInspection::AirFilterRemarks))
-                    .col(boolean_null(VehicleInspection::Body))
-                    .col(string_null(VehicleInspection::BodyRemarks))
-                    .col(boolean_null(VehicleInspection::Paint))
-                    .col(string_null(VehicleInspection::PaintRemarks))
-                    .col(boolean_null(VehicleInspection::Bumpers))
-                    .col(string_null(VehicleInspection::BumpersRemarks))
-                    .col(boolean_null(VehicleInspection::TireTread))
-                    .col(string_null(VehicleInspection::TireTreadRemarks))
-                    .col(boolean_null(VehicleInspection::TireGaugePresent))
-                    .col(integer_null(VehicleInspection::FrontRecommendedPressure))
-                    .col(integer_null(VehicleInspection::RearRecommendedPressure))
-                    .col(integer_null(VehicleInspection::LeftFrontPressure))
-                    .col(integer_null(VehicleInspection::RightFrontPressure))
-                    .col(integer_null(VehicleInspection::LeftRearPressure))
-                    .col(integer_null(VehicleInspection::RightRearPressure))
-                    .col(boolean_null(VehicleInspection::LogbookPresent))
-                    .col(boolean_null(VehicleInspection::RegistrationPresent))
-                    .col(string_null(VehicleInspection::RegistrationPresentRemarks))
-                    .col(boolean_null(VehicleInspection::RegistrationCurrent))
-                    .col(string_null(VehicleInspection::RegistrationCurrentRemarks))
-                    .col(boolean_null(VehicleInspection::InsurancePresent))
-                    .col(string_null(VehicleInspection::InsurancePresentRemarks))
-                    .col(boolean_null(VehicleInspection::InsuranceCurrent))
-                    .col(string_null(VehicleInspection::InsuranceCurrentRemarks))
-                    .col(boolean_null(VehicleInspection::CAPF132Present))
-                    .col(string_null(VehicleInspection::CAPF132PresentRemarks))
-                    .col(boolean_null(VehicleInspection::CAPF132Current))
-                    .col(string_null(VehicleInspection::CAPF132CurrentRemarks))
-                    .col(boolean_null(VehicleInspection::CAPF132Signed))
-                    .col(string_null(VehicleInspection::CAPF132SignedRemarks))
-                    .col(boolean_null(VehicleInspection::FirstAidKitPresent))
-                    .col(string_null(VehicleInspection::FirstAidKitPresentRemarks))
-                    .col(boolean_null(VehicleInspection::ToolkitPresent))
-                    .col(string_null(VehicleInspection::ToolkitPresentRemarks))
-                    .col(boolean_null(VehicleInspection::ToolkitSecured))
-                    .col(string_null(VehicleInspection::ToolkitSecuredRemarks))
-                    .col(boolean_null(VehicleInspection::SurvivalKitPresent))
-                    .col(string_null(VehicleInspection::SurvivalKitPresentRemarks))
-                    .col(boolean_null(VehicleInspection::SurvivalKitCurrent))
-                    .col(boolean_null(VehicleInspection::IsMissionReady))
-                    .col(integer_null(VehicleInspection::InspectorCAPID))
-                    .col(date_time_null(VehicleInspection::SignedAt))
-                    .col(integer_null(VehicleInspection::ICCAPID))
-                    .col(date_time_null(VehicleInspection::ICSignedAt))
+                    .col(pk_auto("id"))
+                    .col(date_time("started_at"))
+                    .col(integer("vehicle_id"))
+                    .col(boolean_null("windows"))
+                    .col(string_null("windows_remarks"))
+                    .col(boolean_null("headlights"))
+                    .col(string_null("headlights_remarks"))
+                    .col(boolean_null("tail_lights"))
+                    .col(string_null("tail_lights_remarks"))
+                    .col(boolean_null("brake_lights"))
+                    .col(string_null("brake_lights_remarks"))
+                    .col(boolean_null("turn_signals"))
+                    .col(string_null("turn_signals_remarks"))
+                    .col(boolean_null("emergency_lights"))
+                    .col(string_null("emergency_lights_remarks"))
+                    .col(boolean_null("license_plate_light"))
+                    .col(string_null("license_plate_light_remarks"))
+                    .col(boolean_null("backup_light"))
+                    .col(string_null("backup_light_remarks"))
+                    .col(boolean_null("backup_alarm"))
+                    .col(string_null("backup_alarm_remarks"))
+                    .col(boolean_null("wiper_blades"))
+                    .col(string_null("wiper_blades_remarks"))
+                    .col(boolean_null("horn"))
+                    .col(string_null("horn_remarks"))
+                    .col(boolean_null("seats"))
+                    .col(string_null("seats_remarks"))
+                    .col(boolean_null("restraints"))
+                    .col(string_null("restraints_remarks"))
+                    .col(boolean_null("mirrors"))
+                    .col(string_null("mirrors_remarks"))
+                    .col(boolean_null("beacon_light"))
+                    .col(string_null("beacon_light_remarks"))
+                    .col(boolean_null("wiring"))
+                    .col(string_null("wiring_remarks"))
+                    .col(boolean_null("brakes"))
+                    .col(string_null("brakes_remarks"))
+                    .col(boolean_null("battery"))
+                    .col(string_null("battery_remarks"))
+                    .col(boolean_null("brake_fluid"))
+                    .col(string_null("brake_fluid_remarks"))
+                    .col(boolean_null("exhaust_system"))
+                    .col(string_null("exhaust_system_remarks"))
+                    .col(boolean_null("oil_level"))
+                    .col(string_null("oil_level_remarks"))
+                    .col(integer_null("oil_last_change"))
+                    .col(boolean_null("coolant"))
+                    .col(string_null("coolant_remarks"))
+                    .col(boolean_null("belts_hoses"))
+                    .col(string_null("belts_hoses_remarks"))
+                    .col(boolean_null("transmission"))
+                    .col(string_null("transmission_remarks"))
+                    .col(boolean_null("battery_cables"))
+                    .col(string_null("battery_cables_remarks"))
+                    .col(boolean_null("air_filter"))
+                    .col(string_null("air_filter_remarks"))
+                    .col(boolean_null("body"))
+                    .col(string_null("body_remarks"))
+                    .col(boolean_null("paint"))
+                    .col(string_null("paint_remarks"))
+                    .col(boolean_null("bumpers"))
+                    .col(string_null("bumpers_remarks"))
+                    .col(boolean_null("tire_tread"))
+                    .col(string_null("tire_tread_remarks"))
+                    .col(boolean_null("tire_gauge_present"))
+                    .col(integer_null("front_recommended_pressure"))
+                    .col(integer_null("rear_recommended_pressure"))
+                    .col(integer_null("left_front_pressure"))
+                    .col(integer_null("right_front_pressure"))
+                    .col(integer_null("left_rear_pressure"))
+                    .col(integer_null("right_rear_pressure"))
+                    .col(boolean_null("logbook_present"))
+                    .col(boolean_null("registration_present"))
+                    .col(string_null("registration_present_remarks"))
+                    .col(boolean_null("registration_current"))
+                    .col(string_null("registration_current_remarks"))
+                    .col(boolean_null("insurance_present"))
+                    .col(string_null("insurance_present_remarks"))
+                    .col(boolean_null("insurance_current"))
+                    .col(string_null("insurance_current_remarks"))
+                    .col(boolean_null("capf_132_present"))
+                    .col(string_null("capf_132_present_remarks"))
+                    .col(boolean_null("capf_132_current"))
+                    .col(string_null("capf_132_current_remarks"))
+                    .col(boolean_null("capf_132_signed"))
+                    .col(string_null("capf_132_signed_remarks"))
+                    .col(boolean_null("first_aid_kit_present"))
+                    .col(string_null("first_aid_kit_present_remarks"))
+                    .col(boolean_null("toolkit_present"))
+                    .col(string_null("toolkit_present_remarks"))
+                    .col(boolean_null("toolkit_secured"))
+                    .col(string_null("toolkit_secured_remarks"))
+                    .col(boolean_null("survival_kit_present"))
+                    .col(string_null("survival_kit_present_remarks"))
+                    .col(boolean_null("survival_kit_current"))
+                    .col(boolean_null("is_mission_ready"))
+                    .col(integer_null("inspector_capid"))
+                    .col(date_time_null("signed_at"))
+                    .col(integer_null("ic_capid"))
+                    .col(date_time_null("ic_signed_at"))
                     .foreign_key(
                         ForeignKey::create()
                             .name("fk-vehicle-inspection-vehicle")
-                            .from(VehicleInspection::Table, VehicleInspection::VehicleId)
-                            .to(Vehicle::Table, Vehicle::Id),
+                            .from("vehicle_inspection", "vehicle_id")
+                            .to("vehicle", "id"),
                     )
                     .foreign_key(
                         ForeignKey::create()
                             .name("fk-vehicle-inspection-inspector-capid")
-                            .from(VehicleInspection::Table, VehicleInspection::InspectorCAPID)
-                            .to(Attendee::Table, Attendee::CAPID),
+                            .from("vehicle_inspection", "inspector_capid")
+                            .to("attendee", "capid"),
                     )
                     .foreign_key(
                         ForeignKey::create()
                             .name("fk-vehicle-inspection-ic-capid")
-                            .from(VehicleInspection::Table, VehicleInspection::ICCAPID)
-                            .to(Attendee::Table, Attendee::CAPID),
+                            .from("vehicle_inspection", "ic_capid")
+                            .to("attendee", "capid"),
                     )
                     .to_owned(),
             )
@@ -186,147 +179,22 @@ impl MigrationTrait for Migration {
             .drop_table(
                 Table::drop()
                     .if_exists()
-                    .table(VehicleInspection::Table)
+                    .table("vehicle_inspection")
                     .to_owned(),
             )
             .await?;
 
         manager
-            .drop_table(Table::drop().if_exists().table(Vehicle::Table).to_owned())
+            .drop_table(Table::drop().if_exists().table("vehicle").to_owned())
             .await?;
 
         manager
             .drop_table(
                 Table::drop()
                     .if_exists()
-                    .table(VehicleType::Table)
+                    .table("vehicle_type")
                     .to_owned(),
             )
             .await
     }
-}
-
-#[derive(DeriveIden)]
-enum VehicleType {
-    Table,
-    Id,
-    Make,
-    Model,
-    Capacity,
-}
-
-#[derive(DeriveIden)]
-enum Vehicle {
-    Table,
-    Id,
-    TypeId,
-    Year,
-    OwnedByUnit,
-    IssuedTo,
-    InService,
-}
-
-#[derive(DeriveIden)]
-enum VehicleInspection {
-    Table,
-    Id,
-    StartedAt,
-    VehicleId,
-    Windows,
-    WindowsRemarks,
-    Headlights,
-    HeadlightsRemarks,
-    TailLights,
-    TailLightsRemarks,
-    BrakeLights,
-    BrakeLightsRemarks,
-    TurnSignals,
-    TurnSignalsRemarks,
-    EmergencyLights,
-    EmergencyLightsRemarks,
-    LicensePlateLight,
-    LicensePlateLightRemarks,
-    BackupLight,
-    BackupLightRemarks,
-    BackupAlarm,
-    BackupAlarmRemarks,
-    WiperBlades,
-    WiperBladesRemarks,
-    Horn,
-    HornRemarks,
-    Seats,
-    SeatsRemarks,
-    Restraints,
-    RestraintsRemarks,
-    Mirrors,
-    MirrorsRemarks,
-    BeaconLight,
-    BeaconLightRemarks,
-    Wiring,
-    WiringRemarks,
-    Brakes,
-    BrakesRemarks,
-    Battery,
-    BatteryRemarks,
-    BrakeFluid,
-    BrakeFluidRemarks,
-    ExhaustSystem,
-    ExhaustSystemRemarks,
-    OilLevel,
-    OilLevelRemarks,
-    OilLastChange,
-    Coolant,
-    CoolantRemarks,
-    BeltsHoses,
-    BeltsHosesRemarks,
-    Transmission,
-    TransmissionRemarks,
-    BatteryCables,
-    BatteryCablesRemarks,
-    AirFilter,
-    AirFilterRemarks,
-    Body,
-    BodyRemarks,
-    Paint,
-    PaintRemarks,
-    Bumpers,
-    BumpersRemarks,
-    TireTread,
-    TireTreadRemarks,
-    TireGaugePresent,
-    FrontRecommendedPressure,
-    RearRecommendedPressure,
-    LeftFrontPressure,
-    RightFrontPressure,
-    LeftRearPressure,
-    RightRearPressure,
-    LogbookPresent,
-    RegistrationPresent,
-    RegistrationPresentRemarks,
-    RegistrationCurrent,
-    RegistrationCurrentRemarks,
-    InsurancePresent,
-    InsurancePresentRemarks,
-    InsuranceCurrent,
-    InsuranceCurrentRemarks,
-    CAPF132Present,
-    CAPF132PresentRemarks,
-    CAPF132Current,
-    CAPF132CurrentRemarks,
-    CAPF132Signed,
-    CAPF132SignedRemarks,
-    FirstAidKitPresent,
-    FirstAidKitPresentRemarks,
-    ToolkitPresent,
-    ToolkitPresentRemarks,
-    ToolkitSecured,
-    ToolkitSecuredRemarks,
-    SurvivalKitPresent,
-    SurvivalKitPresentRemarks,
-    SurvivalKitCurrent,
-    IsMissionReady,
-    InspectorCAPID,
-    SignedAt,
-    ICCAPID,
-    ICSignedAt,
 }
