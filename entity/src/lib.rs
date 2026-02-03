@@ -3,10 +3,14 @@
 pub mod prelude;
 
 pub mod attendee;
+pub mod duty_assignment;
+pub mod duty_position;
 pub mod headcount;
 pub mod headcount_entry;
 pub mod radio;
 pub mod radio_type;
+pub mod sea_orm_active_enums;
+pub mod unit;
 pub mod vehicle;
 pub mod vehicle_inspection;
 pub mod vehicle_type;

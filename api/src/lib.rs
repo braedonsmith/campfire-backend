@@ -12,6 +12,7 @@ use tower_http::cors::{Any, CorsLayer};
 use crate::handlers::AppState;
 use crate::handlers::attendees::*;
 use crate::handlers::headcount::*;
+use crate::handlers::organization::*;
 use crate::handlers::radios::*;
 use crate::handlers::root::root;
 use crate::handlers::uploads::*;
@@ -60,12 +61,12 @@ async fn start() -> anyhow::Result<()> {
 
     let cors = if debug {
         CorsLayer::new()
-            .allow_methods([Method::GET, Method::POST, Method::DELETE])
+            .allow_methods([Method::GET, Method::POST, Method::PATCH, Method::DELETE])
             .allow_origin(Any)
     } else {
         CorsLayer::new()
             .allow_credentials(true)
-            .allow_methods([Method::GET, Method::POST, Method::DELETE])
+            .allow_methods([Method::GET, Method::POST, Method::PATCH, Method::DELETE])
             .allow_origin(
                 dotenvy::var("CORS_ORIGIN")
                     .expect("CORS_ORIGIN is not set in .env file")
@@ -137,6 +138,23 @@ async fn start() -> anyhow::Result<()> {
         )
         .route("/vehicles/inspect/{id}/sign", post(sign_inspection))
         .route("/vehicles/inspect/{id}/ic", post(override_inspection))
+        .route(
+            "/organization/units",
+            get(get_all_units).post(create_unit).patch(update_unit),
+        )
+        .route(
+            "/organization/units/{id}",
+            get(get_unit).delete(delete_unit),
+        )
+        .route("/organization/duty/positions", get(get_all_duty_positions))
+        .route(
+            "/organization/duty",
+            get(get_all_assignments).post(assign_duty),
+        )
+        .route(
+            "/organization/duty/{id}",
+            get(get_assignment).delete(revoke_duty),
+        )
         .layer(cors)
         .with_state(state);
 

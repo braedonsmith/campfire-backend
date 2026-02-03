@@ -403,23 +403,32 @@ async fn read_excel(db: &DbConn, file_path: String) -> StatusCode {
 
 #[derive(Deserialize)]
 pub(crate) struct ResetAttendeesParameters {
-    file_name: String
+    file_name: String,
 }
 
-pub(crate) async fn reset_attendees(State(state): State<Arc<AppState>>, Json(data): Json<ResetAttendeesParameters>) -> impl IntoResponse {
-    match entity::duty_assignment::Entity::delete_many().exec(&state.db).await {
-        Ok(_) => {},
+pub(crate) async fn reset_attendees(
+    State(state): State<Arc<AppState>>,
+    Json(data): Json<ResetAttendeesParameters>,
+) -> impl IntoResponse {
+    match entity::duty_assignment::Entity::delete_many()
+        .exec(&state.db)
+        .await
+    {
+        Ok(_) => {}
         Err(e) => {
             println!("{e:#?}");
-            return StatusCode::INTERNAL_SERVER_ERROR
+            return StatusCode::INTERNAL_SERVER_ERROR;
         }
     };
 
-    match entity::attendee::Entity::delete_many().exec(&state.db).await {
-        Ok(_) => {},
+    match entity::attendee::Entity::delete_many()
+        .exec(&state.db)
+        .await
+    {
+        Ok(_) => {}
         Err(e) => {
             println!("{e:#?}");
-            return StatusCode::INTERNAL_SERVER_ERROR
+            return StatusCode::INTERNAL_SERVER_ERROR;
         }
     }
 

@@ -189,12 +189,7 @@ impl MigrationTrait for Migration {
             .await?;
 
         manager
-            .drop_table(
-                Table::drop()
-                    .if_exists()
-                    .table("vehicle_type")
-                    .to_owned(),
-            )
+            .drop_table(Table::drop().if_exists().table("vehicle_type").to_owned())
             .await
     }
 }
