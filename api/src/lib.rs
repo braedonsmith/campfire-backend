@@ -83,6 +83,7 @@ async fn start() -> anyhow::Result<()> {
         )
         .route("/attendees/new", post(create_attendee))
         .route("/attendees/new/bulk", post(create_attendee_bulk))
+        .route("/attendees/reset", post(reset_attendees))
         .route("/headcounts", get(get_all_headcounts))
         .route(
             "/headcounts/{id}",
