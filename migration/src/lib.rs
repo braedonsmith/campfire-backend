@@ -5,6 +5,7 @@ mod m20260120_050615_create_headcount_table;
 mod m20260125_124704_create_radio_table;
 mod m20260127_184142_create_vehicle_table;
 mod m20260128_234820_create_duty_position_table;
+mod m20260203_033759_create_kanban_table;
 
 pub struct Migrator;
 
@@ -17,6 +18,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20260125_124704_create_radio_table::Migration),
             Box::new(m20260127_184142_create_vehicle_table::Migration),
             Box::new(m20260128_234820_create_duty_position_table::Migration),
+            Box::new(m20260203_033759_create_kanban_table::Migration),
         ]
     }
 }

@@ -5,6 +5,7 @@ pub use super::duty_assignment::Entity as DutyAssignment;
 pub use super::duty_position::Entity as DutyPosition;
 pub use super::headcount::Entity as Headcount;
 pub use super::headcount_entry::Entity as HeadcountEntry;
+pub use super::kanban_item::Entity as KanbanItem;
 pub use super::radio::Entity as Radio;
 pub use super::radio_type::Entity as RadioType;
 pub use super::unit::Entity as Unit;

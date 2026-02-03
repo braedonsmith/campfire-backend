@@ -12,6 +12,7 @@ use tower_http::cors::{Any, CorsLayer};
 use crate::handlers::AppState;
 use crate::handlers::attendees::*;
 use crate::handlers::headcount::*;
+use crate::handlers::kanban::*;
 use crate::handlers::organization::*;
 use crate::handlers::radios::*;
 use crate::handlers::root::root;
@@ -19,6 +20,7 @@ use crate::handlers::uploads::*;
 use crate::handlers::vehicles::*;
 
 mod handlers;
+mod util;
 
 #[tokio::main]
 async fn start() -> anyhow::Result<()> {
@@ -154,6 +156,13 @@ async fn start() -> anyhow::Result<()> {
         .route(
             "/organization/duty/{id}",
             get(get_assignment).delete(revoke_duty),
+        )
+        .route(
+            "/kanban",
+            get(get_kanban_items)
+                .post(create_kanban_item)
+                .patch(update_kanban_item)
+                .delete(delete_kanban_item),
         )
         .layer(cors)
         .with_state(state);
