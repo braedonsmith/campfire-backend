@@ -76,6 +76,10 @@ pub struct Model {
     pub issued_vehicles: HasMany<super::vehicle::Entity>,
     #[sea_orm(has_many)]
     pub inspections_performed: HasMany<super::vehicle_inspection::Entity>,
+    // #[sea_orm(has_many, relation_enum = "ItemsCreated")]
+    // pub kanban_items_created: HasMany<super::kanban_item::Entity>,
+    #[sea_orm(has_many)]
+    pub kanban_items_assigned: HasMany<super::kanban_item::Entity>,
 }
 
 impl ActiveModelBehavior for ActiveModel {}

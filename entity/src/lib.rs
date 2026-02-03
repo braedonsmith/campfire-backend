@@ -7,6 +7,7 @@ pub mod duty_assignment;
 pub mod duty_position;
 pub mod headcount;
 pub mod headcount_entry;
+pub mod kanban_item;
 pub mod radio;
 pub mod radio_type;
 pub mod sea_orm_active_enums;

@@ -4,6 +4,30 @@ use sea_orm::entity::prelude::*;
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, PartialEq, Eq, EnumIter, DeriveActiveEnum, Serialize, Deserialize)]
+#[sea_orm(rs_type = "String", db_type = "Enum", enum_name = "priority")]
+pub enum Priority {
+    #[sea_orm(string_value = "critical")]
+    Critical,
+    #[sea_orm(string_value = "high")]
+    High,
+    #[sea_orm(string_value = "medium")]
+    Medium,
+    #[sea_orm(string_value = "low")]
+    Low,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, EnumIter, DeriveActiveEnum, Serialize, Deserialize)]
+#[sea_orm(rs_type = "String", db_type = "Enum", enum_name = "radio_form")]
+pub enum RadioForm {
+    #[sea_orm(string_value = "mobile")]
+    Mobile,
+    #[sea_orm(string_value = "portable")]
+    Portable,
+    #[sea_orm(string_value = "fixed")]
+    Fixed,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, EnumIter, DeriveActiveEnum, Serialize, Deserialize)]
 #[sea_orm(rs_type = "String", db_type = "Enum", enum_name = "scope")]
 pub enum Scope {
     #[sea_orm(string_value = "flight")]
@@ -17,12 +41,14 @@ pub enum Scope {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, EnumIter, DeriveActiveEnum, Serialize, Deserialize)]
-#[sea_orm(rs_type = "String", db_type = "Enum", enum_name = "radio_form")]
-pub enum RadioForm {
-    #[sea_orm(string_value = "mobile")]
-    Mobile,
-    #[sea_orm(string_value = "portable")]
-    Portable,
-    #[sea_orm(string_value = "fixed")]
-    Fixed,
+#[sea_orm(rs_type = "String", db_type = "Enum", enum_name = "status")]
+pub enum Status {
+    #[sea_orm(string_value = "todo")]
+    Todo,
+    #[sea_orm(string_value = "inprogress")]
+    Inprogress,
+    #[sea_orm(string_value = "inreview")]
+    Inreview,
+    #[sea_orm(string_value = "done")]
+    Done,
 }

@@ -512,7 +512,7 @@ dependencies = [
 
 [[package]]
 name = "campfire-api"
-version = "0.1.6"
+version = "0.1.8"
 dependencies = [
  "anyhow",
  "axum",
@@ -533,7 +533,7 @@ dependencies = [
 
 [[package]]
 name = "campfire-backend"
-version = "0.1.6"
+version = "0.1.8"
 dependencies = [
  "campfire-api",
 ]
@@ -861,7 +861,7 @@ dependencies = [
 
 [[package]]
 name = "entity"
-version = "0.1.6"
+version = "0.1.8"
 dependencies = [
  "sea-orm",
  "serde",
@@ -1614,9 +1614,10 @@ checksum = "f52b00d39961fc5b2736ea853c9cc86238e165017a493d1d5c8eac6bdc4cc273"
 
 [[package]]
 name = "migration"
-version = "0.1.6"
+version = "0.1.8"
 dependencies = [
  "async-std",
+ "entity",
  "sea-orm-migration",
 ]
 
