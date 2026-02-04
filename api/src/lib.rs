@@ -79,24 +79,21 @@ async fn start() -> anyhow::Result<()> {
 
     let app = Router::new()
         .route("/", get(root))
-        .route("/attendees", get(get_all_attendees))
         .route(
-            "/attendees/{id}",
-            get(get_attendee_by_capid).delete(delete_attendee),
+            "/attendees",
+            get(get_attendees)
+                .post(create_attendee)
+                .delete(delete_attendee),
         )
-        .route("/attendees/new", post(create_attendee))
-        .route("/attendees/new/bulk", post(create_attendee_bulk))
+        .route("/attendees/bulk", post(create_attendee_bulk))
         .route("/attendees/reset", post(reset_attendees))
-        .route("/headcounts", get(get_all_headcounts))
         .route(
-            "/headcounts/{id}",
-            get(get_headcount_by_id).delete(delete_headcount),
+            "/headcounts",
+            get(get_headcounts)
+                .post(create_headcount)
+                .patch(manage_headcount)
+                .delete(delete_headcount),
         )
-        .route(
-            "/headcounts/{id}/manage",
-            post(add_to_headcount).delete(remove_from_headcount),
-        )
-        .route("/headcounts/new", post(create_headcount))
         .route("/uploads", get(get_all_uploads))
         .route("/uploads/file", get(download_file))
         .route(
@@ -130,32 +127,24 @@ async fn start() -> anyhow::Result<()> {
         )
         .route(
             "/vehicles/inspect",
-            get(get_all_inspections).post(start_inspection),
-        )
-        .route(
-            "/vehicles/inspect/{id}",
-            get(get_inspection)
-                .post(update_inspection)
+            get(get_inspections)
+                .patch(update_inspection)
+                .post(start_inspection)
                 .delete(delete_inspection),
         )
         .route("/vehicles/inspect/{id}/sign", post(sign_inspection))
         .route("/vehicles/inspect/{id}/ic", post(override_inspection))
         .route(
             "/organization/units",
-            get(get_all_units).post(create_unit).patch(update_unit),
-        )
-        .route(
-            "/organization/units/{id}",
-            get(get_unit).delete(delete_unit),
+            get(get_units)
+                .post(create_unit)
+                .patch(update_unit)
+                .delete(delete_unit),
         )
         .route("/organization/duty/positions", get(get_all_duty_positions))
         .route(
             "/organization/duty",
-            get(get_all_assignments).post(assign_duty),
-        )
-        .route(
-            "/organization/duty/{id}",
-            get(get_assignment).delete(revoke_duty),
+            get(get_duty_assignments).post(assign_duty).delete(revoke_duty),
         )
         .route(
             "/kanban",

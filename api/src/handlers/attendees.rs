@@ -1,53 +1,69 @@
+use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::SystemTime;
 
-use axum::extract::{Json, Multipart, Path, State};
+use axum::extract::{Json, Multipart, Query, State};
 use axum::http::StatusCode;
 use axum::response::IntoResponse;
 use calamine::{DataType, HeaderRow, Reader, Xlsx, open_workbook};
 use chrono::NaiveDate;
-use entity::prelude::Attendee;
 use migration::OnConflict;
 use sanitize_filename::sanitize;
-use sea_orm::{ActiveModelTrait, ActiveValue::Set, DbConn, DbErr, EntityTrait};
+use sea_orm::{ActiveValue::Set, DbConn, DbErr, EntityLoaderTrait, EntityTrait};
 use serde::Deserialize;
 
 use crate::AppState;
+use crate::util::OneOrMany;
 
-pub(crate) async fn get_all_attendees(State(state): State<Arc<AppState>>) -> impl IntoResponse {
-    let attendees = Attendee::find()
-        .all(&state.db)
-        .await
-        .expect("Could not get attendees");
-
-    Json(attendees)
-}
-
-pub(crate) async fn get_attendee_by_capid(
+pub(crate) async fn get_attendees(
     State(state): State<Arc<AppState>>,
-    Path(capid): Path<i32>,
-) -> Result<Json<entity::attendee::Model>, StatusCode> {
-    match Attendee::find_by_id(capid).one(&state.db).await {
-        Ok(Some(model)) => Ok(Json(model)),
-        Ok(None) => Err(StatusCode::BAD_REQUEST),
-        Err(_) => Err(StatusCode::INTERNAL_SERVER_ERROR),
+    Query(params): Query<HashMap<String, String>>,
+) -> Result<Json<OneOrMany<entity::attendee::ModelEx>>, StatusCode> {
+    let opt = params.get("capid").map(|s| s.parse::<i32>());
+
+    match opt {
+        Some(res) => match res {
+            Ok(id) => match entity::attendee::Entity::load()
+                .filter_by_id(id)
+                .one(&state.db)
+                .await
+            {
+                Ok(o) => match o {
+                    Some(model) => Ok(Json(OneOrMany::Single(model))),
+                    None => Err(StatusCode::NOT_FOUND),
+                },
+                Err(_) => Err(StatusCode::INTERNAL_SERVER_ERROR),
+            },
+            Err(_) => Err(StatusCode::BAD_REQUEST),
+        },
+        None => Ok(Json(OneOrMany::Multiple(
+            entity::attendee::Entity::load()
+                .all(&state.db)
+                .await
+                .unwrap(),
+        ))),
     }
 }
 
 pub(crate) async fn delete_attendee(
     State(state): State<Arc<AppState>>,
-    Path(capid): Path<i32>,
+    Query(params): Query<HashMap<String, String>>,
 ) -> impl IntoResponse {
-    let model = entity::attendee::ActiveModel {
-        capid: Set(capid),
-        ..Default::default()
-    };
+    let opt = params.get("capid").map(|s| s.parse::<i32>());
 
-    match model.delete(&state.db).await {
-        Ok(_) => StatusCode::OK,
-        Err(DbErr::RecordNotFound(_)) => StatusCode::BAD_REQUEST,
-        _ => StatusCode::INTERNAL_SERVER_ERROR,
+    match opt {
+        Some(res) => match res {
+            Ok(id) => match entity::attendee::Entity::delete_by_id(id)
+                .exec(&state.db)
+                .await
+            {
+                Ok(_) => Ok(()),
+                Err(_) => Err(StatusCode::INTERNAL_SERVER_ERROR),
+            },
+            Err(_) => Err(StatusCode::BAD_REQUEST),
+        },
+        None => Err(StatusCode::BAD_REQUEST),
     }
 }
 

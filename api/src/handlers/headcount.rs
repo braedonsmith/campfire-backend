@@ -1,62 +1,72 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use axum::extract::{Json, Path, Query, State};
+use axum::extract::{Json, Query, State};
 use axum::http::StatusCode;
 use axum::response::IntoResponse;
 use entity::headcount_entry;
-use entity::prelude::{Attendee, Headcount, HeadcountEntry};
+use entity::prelude::{Attendee, HeadcountEntry};
 use sea_orm::EntityLoaderTrait;
 use sea_orm::{
     ActiveModelTrait,
     ActiveValue::{NotSet, Set},
     ColumnTrait, DbErr, EntityTrait, ExprTrait, QueryFilter,
 };
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;
 
 use crate::AppState;
+use crate::util::OneOrMany;
 
-pub(crate) async fn get_all_headcounts(State(state): State<Arc<AppState>>) -> impl IntoResponse {
-    let headcounts = Headcount::find()
-        .all(&state.db)
-        .await
-        .expect("Could not get headcounts");
-
-    Json(headcounts)
-}
-
-pub(crate) async fn get_headcount_by_id(
+pub(crate) async fn get_headcounts(
     State(state): State<Arc<AppState>>,
-    Path(capid): Path<i32>,
-) -> Result<Json<entity::headcount::ModelEx>, StatusCode> {
-    let result = entity::headcount::Entity::load()
-        .filter_by_id(capid)
-        .with(Attendee)
-        .one(&state.db)
-        .await;
+    Query(params): Query<HashMap<String, String>>,
+) -> Result<Json<OneOrMany<entity::headcount::ModelEx>>, StatusCode> {
+    let opt = params.get("capid").map(|s| s.parse::<i32>());
 
-    match result {
-        Ok(opt) => match opt {
-            Some(model) => Ok(Json(model)),
-            None => Err(StatusCode::NOT_FOUND),
+    match opt {
+        Some(res) => match res {
+            Ok(id) => match entity::headcount::Entity::load()
+                .with(Attendee)
+                .filter_by_id(id)
+                .one(&state.db)
+                .await
+            {
+                Ok(o) => match o {
+                    Some(model) => Ok(Json(OneOrMany::Single(model))),
+                    None => Err(StatusCode::NOT_FOUND),
+                },
+                Err(_) => Err(StatusCode::INTERNAL_SERVER_ERROR),
+            },
+            Err(_) => Err(StatusCode::BAD_REQUEST),
         },
-        Err(_) => Err(StatusCode::INTERNAL_SERVER_ERROR),
+        None => Ok(Json(OneOrMany::Multiple(
+            entity::headcount::Entity::load()
+                .with(Attendee)
+                .all(&state.db)
+                .await
+                .unwrap(),
+        ))),
     }
 }
 
 pub(crate) async fn delete_headcount(
     State(state): State<Arc<AppState>>,
-    Path(id): Path<i32>,
+    Query(params): Query<HashMap<String, String>>,
 ) -> impl IntoResponse {
-    let model = entity::headcount::ActiveModel {
-        id: Set(id),
-        ..Default::default()
-    };
+    let opt = params.get("id").map(|s| s.parse::<i32>());
 
-    match model.delete(&state.db).await {
-        Ok(_) => StatusCode::OK,
-        Err(DbErr::RecordNotFound(_)) => StatusCode::BAD_REQUEST,
-        _ => StatusCode::INTERNAL_SERVER_ERROR,
+    match opt {
+        Some(res) => match res {
+            Ok(id) => match entity::headcount::Entity::delete_by_id(id)
+                .exec(&state.db)
+                .await
+            {
+                Ok(_) => Ok(()),
+                Err(_) => Err(StatusCode::INTERNAL_SERVER_ERROR),
+            },
+            Err(_) => Err(StatusCode::BAD_REQUEST),
+        },
+        None => Err(StatusCode::BAD_REQUEST),
     }
 }
 
@@ -78,54 +88,43 @@ pub(crate) async fn create_headcount(
     }
 }
 
-#[derive(Serialize, Deserialize)]
-pub(crate) struct CAPID {
+#[derive(Deserialize)]
+pub(crate) struct ManageHeadcountParameters {
+    headcount_id: i32,
     capid: i32,
+    adding: bool,
 }
 
-pub(crate) async fn add_to_headcount(
+pub(crate) async fn manage_headcount(
     State(state): State<Arc<AppState>>,
-    Path(headcount_id): Path<i32>,
-    Json(data): Json<CAPID>,
+    Json(data): Json<ManageHeadcountParameters>,
 ) -> impl IntoResponse {
-    let active_model = entity::headcount_entry::ActiveModel {
-        id: NotSet,
-        headcount_id: Set(headcount_id),
-        capid: Set(data.capid),
-    };
+    if data.adding {
+        let active_model = entity::headcount_entry::ActiveModel {
+            id: NotSet,
+            headcount_id: Set(data.headcount_id),
+            capid: Set(data.capid),
+        };
 
-    match active_model.insert(&state.db).await {
-        Ok(_) => StatusCode::OK,
-        Err(DbErr::RecordNotInserted) => StatusCode::BAD_REQUEST,
-        Err(DbErr::Query(_)) => StatusCode::BAD_REQUEST,
-        _ => StatusCode::INTERNAL_SERVER_ERROR,
-    }
-}
-
-pub(crate) async fn remove_from_headcount(
-    State(state): State<Arc<AppState>>,
-    Path(headcount_id): Path<i32>,
-    Query(data): Query<HashMap<String, String>>,
-) -> impl IntoResponse {
-    let capid = match data.get("capid") {
-        Some(string) => match string.parse::<i32>() {
-            Ok(c) => c,
-            Err(_) => return StatusCode::BAD_REQUEST,
-        },
-        None => return StatusCode::BAD_REQUEST,
-    };
-
-    match HeadcountEntry::delete_many()
-        .filter(
-            headcount_entry::Column::Capid
-                .eq(capid)
-                .and(headcount_entry::Column::HeadcountId.eq(headcount_id)),
-        )
-        .exec(&state.db)
-        .await
-    {
-        Ok(_) => StatusCode::OK,
-        Err(DbErr::RecordNotFound(_)) => StatusCode::BAD_REQUEST,
-        _ => StatusCode::INTERNAL_SERVER_ERROR,
+        match active_model.insert(&state.db).await {
+            Ok(_) => StatusCode::OK,
+            Err(DbErr::RecordNotInserted) => StatusCode::BAD_REQUEST,
+            Err(DbErr::Query(_)) => StatusCode::BAD_REQUEST,
+            _ => StatusCode::INTERNAL_SERVER_ERROR,
+        }
+    } else {
+        match HeadcountEntry::delete_many()
+            .filter(
+                headcount_entry::Column::Capid
+                    .eq(data.capid)
+                    .and(headcount_entry::Column::HeadcountId.eq(data.headcount_id)),
+            )
+            .exec(&state.db)
+            .await
+        {
+            Ok(_) => StatusCode::OK,
+            Err(DbErr::RecordNotFound(_)) => StatusCode::BAD_REQUEST,
+            _ => StatusCode::INTERNAL_SERVER_ERROR,
+        }
     }
 }

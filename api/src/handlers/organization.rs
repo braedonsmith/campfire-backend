@@ -1,29 +1,46 @@
+use std::collections::HashMap;
 use std::sync::Arc;
 
 use axum::{
     Json,
-    extract::{Path, State},
+    extract::{Query, State},
     http::StatusCode,
     response::IntoResponse,
 };
-use entity::prelude::{Attendee, DutyAssignment, DutyPosition, Unit};
+use entity::prelude::{Attendee, DutyPosition, Unit};
 use sea_orm::{
     ActiveModelTrait, ActiveValue::Unchanged, DbErr, EntityLoaderTrait, EntityTrait,
     IntoActiveModel,
 };
 
 use crate::handlers::AppState;
+use crate::util::OneOrMany;
 
-#[axum::debug_handler]
-pub(crate) async fn get_all_units(
+pub(crate) async fn get_units(
     State(state): State<Arc<AppState>>,
-) -> Result<Json<Vec<entity::unit::Model>>, StatusCode> {
-    let models = Unit::find()
-        .all(&state.db)
-        .await
-        .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
+    Query(params): Query<HashMap<String, String>>,
+) -> Result<Json<OneOrMany<entity::unit::ModelEx>>, StatusCode> {
+    let opt = params.get("id").map(|s| s.parse::<i32>());
 
-    Ok(Json(models))
+    match opt {
+        Some(res) => match res {
+            Ok(id) => match entity::unit::Entity::load()
+                .filter_by_id(id)
+                .one(&state.db)
+                .await
+            {
+                Ok(o) => match o {
+                    Some(model) => Ok(Json(OneOrMany::Single(model))),
+                    None => Err(StatusCode::NOT_FOUND),
+                },
+                Err(_) => Err(StatusCode::INTERNAL_SERVER_ERROR),
+            },
+            Err(_) => Err(StatusCode::BAD_REQUEST),
+        },
+        None => Ok(Json(OneOrMany::Multiple(
+            entity::unit::Entity::load().all(&state.db).await.unwrap(),
+        ))),
+    }
 }
 
 pub(crate) async fn create_unit(
@@ -39,25 +56,6 @@ pub(crate) async fn create_unit(
         })?;
 
     Ok(())
-}
-
-pub(crate) async fn get_unit(
-    State(state): State<Arc<AppState>>,
-    Path(id): Path<i32>,
-) -> Result<Json<entity::unit::ModelEx>, StatusCode> {
-    let model = entity::unit::Entity::load()
-        .filter_by_id(id)
-        .one(&state.db)
-        .await
-        .map_err(|e| match e {
-            DbErr::RecordNotFound(_) => StatusCode::NOT_FOUND,
-            _ => StatusCode::INTERNAL_SERVER_ERROR,
-        })?;
-
-    match model {
-        Some(m) => Ok(Json(m)),
-        None => Err(StatusCode::NOT_FOUND),
-    }
 }
 
 pub(crate) async fn update_unit(
@@ -77,17 +75,20 @@ pub(crate) async fn update_unit(
 
 pub(crate) async fn delete_unit(
     State(state): State<Arc<AppState>>,
-    Path(id): Path<i32>,
-) -> Result<(), StatusCode> {
-    entity::unit::Entity::delete_by_id(id)
-        .exec(&state.db)
-        .await
-        .map_err(|e| match e {
-            DbErr::RecordNotFound(_) => StatusCode::NOT_FOUND,
-            _ => StatusCode::INTERNAL_SERVER_ERROR,
-        })?;
+    Query(params): Query<HashMap<String, String>>,
+) -> impl IntoResponse {
+    let opt = params.get("id").map(|s| s.parse::<i32>());
 
-    Ok(())
+    match opt {
+        Some(res) => match res {
+            Ok(id) => match entity::unit::Entity::delete_by_id(id).exec(&state.db).await {
+                Ok(_) => Ok(()),
+                Err(_) => Err(StatusCode::INTERNAL_SERVER_ERROR),
+            },
+            Err(_) => Err(StatusCode::BAD_REQUEST),
+        },
+        None => Err(StatusCode::BAD_REQUEST),
+    }
 }
 
 pub(crate) async fn get_all_duty_positions(
@@ -101,16 +102,40 @@ pub(crate) async fn get_all_duty_positions(
     Json(models)
 }
 
-pub(crate) async fn get_all_assignments(State(state): State<Arc<AppState>>) -> impl IntoResponse {
-    let models = entity::duty_assignment::Entity::load()
-        .with(Attendee)
-        .with(DutyPosition)
-        .with(Unit)
-        .all(&state.db)
-        .await
-        .expect("Could not get duty assignments");
+pub(crate) async fn get_duty_assignments(
+    State(state): State<Arc<AppState>>,
+    Query(params): Query<HashMap<String, String>>,
+) -> Result<Json<OneOrMany<entity::duty_assignment::ModelEx>>, StatusCode> {
+    let opt = params.get("capid").map(|s| s.parse::<i32>());
 
-    Json(models)
+    match opt {
+        Some(res) => match res {
+            Ok(id) => match entity::duty_assignment::Entity::load()
+                .with(Attendee)
+                .with(Unit)
+                .with(DutyPosition)
+                .filter_by_id(id)
+                .one(&state.db)
+                .await
+            {
+                Ok(o) => match o {
+                    Some(model) => Ok(Json(OneOrMany::Single(model))),
+                    None => Err(StatusCode::NOT_FOUND),
+                },
+                Err(_) => Err(StatusCode::INTERNAL_SERVER_ERROR),
+            },
+            Err(_) => Err(StatusCode::BAD_REQUEST),
+        },
+        None => Ok(Json(OneOrMany::Multiple(
+            entity::duty_assignment::Entity::load()
+                .with(Attendee)
+                .with(Unit)
+                .with(DutyPosition)
+                .all(&state.db)
+                .await
+                .unwrap(),
+        ))),
+    }
 }
 
 pub(crate) async fn assign_duty(
@@ -128,36 +153,23 @@ pub(crate) async fn assign_duty(
     Ok(())
 }
 
-pub(crate) async fn get_assignment(
-    State(state): State<Arc<AppState>>,
-    Path(id): Path<i32>,
-) -> impl IntoResponse {
-    let model = DutyAssignment::load()
-        .filter_by_id(id)
-        .one(&state.db)
-        .await
-        .map_err(|e| match e {
-            DbErr::RecordNotFound(_) => StatusCode::NOT_FOUND,
-            _ => StatusCode::INTERNAL_SERVER_ERROR,
-        })?;
-
-    match model {
-        Some(m) => Ok(Json(m)),
-        None => Err(StatusCode::NOT_FOUND),
-    }
-}
-
 pub(crate) async fn revoke_duty(
     State(state): State<Arc<AppState>>,
-    Path(id): Path<i32>,
-) -> Result<(), StatusCode> {
-    entity::duty_assignment::Entity::delete_by_id(id)
-        .exec(&state.db)
-        .await
-        .map_err(|e| match e {
-            DbErr::RecordNotFound(_) => StatusCode::NOT_FOUND,
-            _ => StatusCode::INTERNAL_SERVER_ERROR,
-        })?;
+    Query(params): Query<HashMap<String, String>>,
+) -> impl IntoResponse {
+    let opt = params.get("id").map(|s| s.parse::<i32>());
 
-    Ok(())
+    match opt {
+        Some(res) => match res {
+            Ok(id) => match entity::duty_assignment::Entity::delete_by_id(id)
+                .exec(&state.db)
+                .await
+            {
+                Ok(_) => Ok(()),
+                Err(_) => Err(StatusCode::INTERNAL_SERVER_ERROR),
+            },
+            Err(_) => Err(StatusCode::BAD_REQUEST),
+        },
+        None => Err(StatusCode::BAD_REQUEST),
+    }
 }

@@ -5,13 +5,14 @@ use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Json};
 use chrono::Local;
-use entity::prelude::{Attendee, Vehicle, VehicleInspection, VehicleType};
+use entity::prelude::{Attendee, Vehicle, VehicleType};
 use sea_orm::{
     ActiveModelTrait, ActiveValue::*, DbErr, EntityLoaderTrait, EntityTrait, IntoActiveModel,
 };
 use serde::Deserialize;
 
 use crate::AppState;
+use crate::util::OneOrMany;
 
 pub(crate) async fn get_all_vehicles(State(state): State<Arc<AppState>>) -> impl IntoResponse {
     let vehicles: Vec<entity::vehicle::ModelEx> = Vehicle::load()
@@ -198,13 +199,38 @@ pub(crate) async fn return_vehicle(
     }
 }
 
-pub(crate) async fn get_all_inspections(State(state): State<Arc<AppState>>) -> impl IntoResponse {
-    let inspections = VehicleInspection::find()
-        .all(&state.db)
-        .await
-        .expect("Could not get inspections");
+pub(crate) async fn get_inspections(
+    State(state): State<Arc<AppState>>,
+    Query(params): Query<HashMap<String, String>>,
+) -> Result<Json<OneOrMany<entity::vehicle_inspection::ModelEx>>, StatusCode> {
+    let opt = params.get("id").map(|s| s.parse::<i32>());
 
-    Json(inspections)
+    match opt {
+        Some(res) => match res {
+            Ok(id) => match entity::vehicle_inspection::Entity::load()
+                .with(Vehicle)
+                .with(Attendee)
+                .filter_by_id(id)
+                .one(&state.db)
+                .await
+            {
+                Ok(o) => match o {
+                    Some(model) => Ok(Json(OneOrMany::Single(model))),
+                    None => Err(StatusCode::NOT_FOUND),
+                },
+                Err(_) => Err(StatusCode::INTERNAL_SERVER_ERROR),
+            },
+            Err(_) => Err(StatusCode::BAD_REQUEST),
+        },
+        None => Ok(Json(OneOrMany::Multiple(
+            entity::vehicle_inspection::Entity::load()
+                .with(Vehicle)
+                .with(Attendee)
+                .all(&state.db)
+                .await
+                .unwrap(),
+        ))),
+    }
 }
 
 #[derive(Deserialize)]
@@ -228,25 +254,6 @@ pub(crate) async fn start_inspection(
     match active_model.insert(&state.db).await {
         Ok(_) => StatusCode::OK,
         Err(_) => StatusCode::INTERNAL_SERVER_ERROR,
-    }
-}
-
-pub(crate) async fn get_inspection(
-    State(state): State<Arc<AppState>>,
-    Path(id): Path<i32>,
-) -> Result<Json<entity::vehicle_inspection::ModelEx>, StatusCode> {
-    match entity::vehicle_inspection::Entity::load()
-        .filter_by_id(id)
-        .with(Vehicle)
-        .with(Attendee)
-        .one(&state.db)
-        .await
-    {
-        Ok(model) => match model {
-            Some(v) => Ok(Json(v)),
-            None => return Err(StatusCode::NOT_FOUND),
-        },
-        Err(_) => return Err(StatusCode::INTERNAL_SERVER_ERROR),
     }
 }
 
