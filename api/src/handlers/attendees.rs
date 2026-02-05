@@ -8,9 +8,9 @@ use axum::http::StatusCode;
 use axum::response::IntoResponse;
 use calamine::{DataType, HeaderRow, Reader, Xlsx, open_workbook};
 use chrono::NaiveDate;
-use migration::OnConflict;
 use sanitize_filename::sanitize;
-use sea_orm::{ActiveValue::Set, DbConn, DbErr, EntityLoaderTrait, EntityTrait};
+use sea_orm::{ActiveModelTrait, IntoActiveModel};
+use sea_orm::{DbConn, DbErr, EntityLoaderTrait, EntityTrait};
 use serde::Deserialize;
 
 use crate::AppState;
@@ -114,139 +114,10 @@ pub(crate) async fn create_attendee_bulk(
 }
 
 async fn create(db: &DbConn, attendee: entity::attendee::Model) -> Result<(), DbErr> {
-    let model = entity::attendee::ActiveModel {
-        capid: Set(attendee.capid),
-        rank: Set(attendee.rank),
-        last_name: Set(attendee.last_name),
-        first_name: Set(attendee.first_name),
-        middle_name: Set(attendee.middle_name),
-        unit: Set(attendee.unit),
-        gender: Set(attendee.gender),
-        date_of_birth: Set(attendee.date_of_birth),
-        age_at_start: Set(attendee.age_at_start),
-        age_at_end: Set(attendee.age_at_end),
-        height: Set(attendee.height),
-        weight: Set(attendee.weight),
-        shirt_size: Set(attendee.shirt_size),
-        member_type: Set(attendee.member_type),
-        expiration: Set(attendee.expiration),
-        member_status: Set(attendee.member_status),
-        home_phone: Set(attendee.home_phone),
-        cell_phone: Set(attendee.cell_phone),
-        email: Set(attendee.email),
-        address_1: Set(attendee.address_1),
-        address_2: Set(attendee.address_2),
-        city: Set(attendee.city),
-        state: Set(attendee.state),
-        zip_code: Set(attendee.zip_code),
-        registration_status: Set(attendee.registration_status),
-        is_staff: Set(attendee.is_staff),
-        registration_id: Set(attendee.registration_id),
-        comments: Set(attendee.comments),
-        emergency_contact_name: Set(attendee.emergency_contact_name),
-        emergency_contact_number: Set(attendee.emergency_contact_number),
-        cadet_parent_phone_primary: Set(attendee.cadet_parent_phone_primary),
-        cadet_parent_phone_secondary: Set(attendee.cadet_parent_phone_secondary),
-        cadet_parent_email_primary: Set(attendee.cadet_parent_email_primary),
-        cadet_parent_email_secondary: Set(attendee.cadet_parent_email_secondary),
-        unit_commander_name: Set(attendee.unit_commander_name),
-        unit_commander_email: Set(attendee.unit_commander_email),
-        wing_commander_name: Set(attendee.wing_commander_name),
-        wing_commander_email: Set(attendee.wing_commander_email),
-        is_pilot: Set(attendee.is_pilot),
-        dl_expiration: Set(attendee.dl_expiration),
-        last_encampment: Set(attendee.last_encampment),
-        highest_o_ride: Set(attendee.highest_o_ride),
-        aircraft_ground_handling: Set(attendee.aircraft_ground_handling),
-        wing_runner: Set(attendee.wing_runner),
-        orm_basic: Set(attendee.orm_basic),
-        orm_intermediate: Set(attendee.orm_intermediate),
-        cppt_expiration: Set(attendee.cppt_expiration),
-        monthly_safety: Set(attendee.monthly_safety),
-        icut: Set(attendee.icut),
-        is_100: Set(attendee.is_100),
-        is_700: Set(attendee.is_700),
-        capt_116: Set(attendee.capt_116),
-        capt_117_part_1: Set(attendee.capt_117_part_1),
-        capt_117_part_2: Set(attendee.capt_117_part_2),
-        capt_117_part_3: Set(attendee.capt_117_part_3),
-        first_aid: Set(attendee.first_aid),
-        invoice_id: Set(attendee.invoice_id),
-        prices_id: Set(attendee.prices_id),
-        invoice_status: Set(attendee.invoice_status),
-        registered_by: Set(attendee.registered_by),
-    };
-
-    entity::attendee::Entity::insert(model)
-        .on_conflict(
-            OnConflict::column(entity::attendee::Column::Capid)
-                .update_columns([
-                    entity::attendee::Column::Rank,
-                    entity::attendee::Column::LastName,
-                    entity::attendee::Column::FirstName,
-                    entity::attendee::Column::MiddleName,
-                    entity::attendee::Column::Unit,
-                    entity::attendee::Column::Gender,
-                    entity::attendee::Column::DateOfBirth,
-                    entity::attendee::Column::AgeAtStart,
-                    entity::attendee::Column::AgeAtEnd,
-                    entity::attendee::Column::Height,
-                    entity::attendee::Column::Weight,
-                    entity::attendee::Column::ShirtSize,
-                    entity::attendee::Column::MemberType,
-                    entity::attendee::Column::Expiration,
-                    entity::attendee::Column::MemberStatus,
-                    entity::attendee::Column::HomePhone,
-                    entity::attendee::Column::CellPhone,
-                    entity::attendee::Column::Email,
-                    entity::attendee::Column::Address1,
-                    entity::attendee::Column::Address2,
-                    entity::attendee::Column::City,
-                    entity::attendee::Column::State,
-                    entity::attendee::Column::ZipCode,
-                    entity::attendee::Column::RegistrationStatus,
-                    entity::attendee::Column::IsStaff,
-                    entity::attendee::Column::RegistrationId,
-                    entity::attendee::Column::Comments,
-                    entity::attendee::Column::EmergencyContactName,
-                    entity::attendee::Column::EmergencyContactNumber,
-                    entity::attendee::Column::CadetParentPhonePrimary,
-                    entity::attendee::Column::CadetParentPhoneSecondary,
-                    entity::attendee::Column::CadetParentEmailPrimary,
-                    entity::attendee::Column::CadetParentEmailSecondary,
-                    entity::attendee::Column::UnitCommanderName,
-                    entity::attendee::Column::UnitCommanderEmail,
-                    entity::attendee::Column::WingCommanderName,
-                    entity::attendee::Column::WingCommanderEmail,
-                    entity::attendee::Column::IsPilot,
-                    entity::attendee::Column::DlExpiration,
-                    entity::attendee::Column::LastEncampment,
-                    entity::attendee::Column::HighestORide,
-                    entity::attendee::Column::AircraftGroundHandling,
-                    entity::attendee::Column::WingRunner,
-                    entity::attendee::Column::OrmBasic,
-                    entity::attendee::Column::OrmIntermediate,
-                    entity::attendee::Column::CpptExpiration,
-                    entity::attendee::Column::MonthlySafety,
-                    entity::attendee::Column::Icut,
-                    entity::attendee::Column::Is100,
-                    entity::attendee::Column::Is700,
-                    entity::attendee::Column::Capt116,
-                    entity::attendee::Column::Capt117Part1,
-                    entity::attendee::Column::Capt117Part2,
-                    entity::attendee::Column::Capt117Part3,
-                    entity::attendee::Column::FirstAid,
-                    entity::attendee::Column::InvoiceId,
-                    entity::attendee::Column::PricesId,
-                    entity::attendee::Column::InvoiceStatus,
-                    entity::attendee::Column::RegisteredBy,
-                ])
-                .to_owned(),
-        )
-        .exec_with_returning(db)
-        .await?;
-
-    Ok(())
+    match attendee.into_active_model().reset_all().insert(db).await {
+        Ok(_) => Ok(()),
+        Err(e) => Err(e),
+    }
 }
 
 async fn read_excel(db: &DbConn, file_path: String) -> StatusCode {
