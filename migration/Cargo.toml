@@ -1,8 +1,9 @@
 [package]
+authors = ["Braedon Smith <braedon.smith@kswg.cap.gov>"]
+edition = "2024"
 name = "migration"
-version = "0.2.1"
-edition = "2021"
 publish = false
+version = "0.2.1"
 
 [lib]
 name = "migration"

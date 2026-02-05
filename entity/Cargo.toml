@@ -1,4 +1,5 @@
 [package]
+authors = ["Braedon Smith <braedon.smith@kswg.cap.gov>"]
 edition = "2024"
 name = "entity"
 publish = false
