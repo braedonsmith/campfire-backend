@@ -153,6 +153,13 @@ async fn start() -> anyhow::Result<()> {
                 .patch(update_kanban_item)
                 .delete(delete_kanban_item),
         )
+        .route(
+            "/kanban",
+            get(get_kanban_items)
+                .post(create_kanban_item)
+                .patch(update_kanban_item)
+                .delete(delete_kanban_item),
+        )
         .layer(cors)
         .with_state(state);
 
