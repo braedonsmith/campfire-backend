@@ -16,6 +16,7 @@ use crate::handlers::kanban::*;
 use crate::handlers::organization::*;
 use crate::handlers::radios::*;
 use crate::handlers::root::root;
+use crate::handlers::schedule::*;
 use crate::handlers::uploads::*;
 use crate::handlers::vehicles::*;
 
@@ -144,7 +145,9 @@ async fn start() -> anyhow::Result<()> {
         .route("/organization/duty/positions", get(get_all_duty_positions))
         .route(
             "/organization/duty",
-            get(get_duty_assignments).post(assign_duty).delete(revoke_duty),
+            get(get_duty_assignments)
+                .post(assign_duty)
+                .delete(revoke_duty),
         )
         .route(
             "/kanban",
@@ -154,11 +157,25 @@ async fn start() -> anyhow::Result<()> {
                 .delete(delete_kanban_item),
         )
         .route(
-            "/kanban",
-            get(get_kanban_items)
-                .post(create_kanban_item)
-                .patch(update_kanban_item)
-                .delete(delete_kanban_item),
+            "/schedule",
+            get(get_schedule_items)
+                .post(create_schedule_item)
+                .patch(update_schedule_item)
+                .delete(delete_schedule_item),
+        )
+        .route(
+            "/schedule/location",
+            get(get_locations)
+                .post(create_location)
+                .patch(update_location)
+                .delete(delete_location),
+        )
+        .route(
+            "/schedule/blockType",
+            get(get_block_types)
+                .post(create_block_type)
+                .patch(update_block_type)
+                .delete(delete_block_type),
         )
         .layer(cors)
         .with_state(state);

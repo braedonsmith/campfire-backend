@@ -80,6 +80,8 @@ pub struct Model {
     // pub kanban_items_created: HasMany<super::kanban_item::Entity>,
     #[sea_orm(has_many)]
     pub kanban_items_assigned: HasMany<super::kanban_item::Entity>,
+    #[sea_orm(has_many)]
+    pub schedule_items_lead: HasMany<super::schedule_block::Entity>,
 }
 
 impl ActiveModelBehavior for ActiveModel {}

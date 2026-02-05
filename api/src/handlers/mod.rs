@@ -6,6 +6,7 @@ pub(crate) mod kanban;
 pub(crate) mod organization;
 pub(crate) mod radios;
 pub(crate) mod root;
+pub(crate) mod schedule;
 pub(crate) mod uploads;
 pub(crate) mod vehicles;
 
